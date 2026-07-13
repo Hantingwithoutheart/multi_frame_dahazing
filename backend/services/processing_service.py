@@ -11,7 +11,10 @@ from typing import Callable
 import cv2
 import numpy as np
 
-from algorithms import TemporalFogEstimator, dehaze, enhance_frame
+from algorithms import (
+    TemporalFogEstimator, dehaze, enhance_frame,
+    layered_enhance, ForegroundParams,
+)
 from services.video_service import (
     get_output_path,
     get_video_info,
@@ -53,6 +56,9 @@ class ProcessingTask:
     do_clahe: bool = True
     do_sharpen: bool = True
     do_gamma: bool = True
+
+    # 前景分层融合参数 (Phase 3)
+    fg_params: ForegroundParams | None = None
 
     _progress_callback: Callable | None = None
 
@@ -111,6 +117,7 @@ def _process_video_worker(task: ProcessingTask):
         )
 
         prev_frame = None
+        prev_dcp = None
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
         writer = None
 
@@ -134,13 +141,20 @@ def _process_video_worker(task: ProcessingTask):
             # Phase 2: DCP 去雾 (快速模式：降采样计算传输率)
             dcp_dehazed = dehaze(frame, omega=task.omega, use_fast=True)
 
-            # Phase 3+4: 融合 + 增强
+            # Phase 3 [NEW]: 前景分层融合 — 保护运动目标不重影
+            if task.fg_params is not None and prev_dcp is not None:
+                fused = layered_enhance(prev_dcp, dcp_dehazed,
+                                         params=task.fg_params)
+            else:
+                fused = dcp_dehazed
+
+            # Phase 4: 增强 (CLAHE + 锐化 + Gamma)
             if prev_frame is not None and fog_estimator.is_ready():
                 enhanced = enhance_frame(
                     current_frame=frame,
                     previous_frame=prev_frame,
                     temporal_frame=temporal_dehazed,
-                    dcp_frame=dcp_dehazed,
+                    dcp_frame=fused,       # ← 用 Phase 3 融合后的帧
                     clahe_clip=task.clahe_clip,
                     sharpen_sigma=task.sharpen_sigma,
                     sharpen_strength=task.sharpen_strength,
@@ -149,11 +163,11 @@ def _process_video_worker(task: ProcessingTask):
                     do_gamma=task.do_gamma,
                 )
             else:
-                # 缓冲区未满时，暂用 DCP 结果直接输出
-                enhanced = dcp_dehazed
+                enhanced = fused
 
             writer.write(enhanced)
             prev_frame = frame.copy()
+            prev_dcp = dcp_dehazed
 
             task.update_progress(frame_idx + 1)
 
