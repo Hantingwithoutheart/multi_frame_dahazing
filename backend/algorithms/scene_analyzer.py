@@ -57,6 +57,8 @@ class SceneAnalyzer:
     def _glare_score(self, frame):
         """Glare 指数: 局部低对比度块占比 (散射光抹平细节)。"""
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        self._brightness = hsv[:, :, 2].mean()  # 存V均值用于分类判定
         h, w = gray.shape
         bs = 32
         low = 0
@@ -99,7 +101,7 @@ class SceneAnalyzer:
     # ── 判定 ──
 
     def _classify(self, glare, fog, rain):
-        if glare > 0.80:
+        if glare > 0.80 and self._brightness < 120:
             return 'glare'
         elif fog > 0.45:
             return 'fog'

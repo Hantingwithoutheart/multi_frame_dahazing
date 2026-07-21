@@ -187,8 +187,13 @@ def main():
             if fg_params:
                 fg_params._scene = auto_scene
                 fg_params._gap = current_gap
-            pipeline_output = layered_enhance(prev_input, curr_input,
-                                               params=fg_params)
+
+            # auto 模式下非 glare 场景跳过 Phase 3
+            if analyzer and auto_scene and auto_scene != 'glare':
+                pipeline_output = curr_input
+            else:
+                pipeline_output = layered_enhance(prev_input, curr_input,
+                                                   params=fg_params)
 
         # ── Phase 4: 增强 ──
         if 4 in phases:
