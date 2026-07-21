@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Output videos
+*.mp4
+*.avi
+sample/output/
+
+# Data outputs
+data/test_output/
+data/frame_tests/
+data/glare_analysis/
+data/glare_timeline/
+data/detection_output/
+data/result/
+data/glare2_auto_log.txt
+data/*.png
+data/*.txt
+
+# Large files
+samples/
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
