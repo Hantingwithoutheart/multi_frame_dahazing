@@ -18,12 +18,13 @@ A 4-stage video enhancement pipeline for adverse driving conditions (glare, fog,
 
 ## Quick Start
 
-### Requirements
+### Install Dependencies
 
-- Python 3.10+
-- OpenCV 4.x (`pip install opencv-python opencv-contrib-python`)
-- NumPy, Pandas (for batch detection)
-- Ultralytics YOLOv8 (`pip install ultralytics`) — optional, for perception evaluation
+```bash
+pip install -r requirements.txt
+```
+
+Requirements: Python 3.10+, OpenCV 4.x, NumPy, Pandas, Ultralytics YOLOv8.
 
 ### Run Full Video Enhancement
 
@@ -135,15 +136,9 @@ cd fog_drive_enhancer/backend
 python main.py        # http://localhost:8000, Swagger at /docs
 ```
 
----
 
-## References
 
-- He et al., "Single Image Haze Removal Using Dark Channel Prior," CVPR 2009 / TPAMI 2011
-- He et al., "Guided Image Filtering," ECCV 2010 / TPAMI 2013
-- Zuiderveld, "Contrast Limited Adaptive Histogram Equalization," Graphics Gems IV, 1994
-- Jocher et al., "Ultralytics YOLOv8," 2023
-- Qin et al., "Ultra Fast Structure-aware Deep Lane Detection," ECCV 2020
+
 
 ---
 
@@ -167,12 +162,13 @@ python main.py        # http://localhost:8000, Swagger at /docs
 
 ## 快速开始
 
-### 环境要求
+### 安装依赖
 
-- Python 3.10+
-- OpenCV 4.x (`pip install opencv-python opencv-contrib-python`)
-- NumPy, Pandas (批量检测需要)
-- Ultralytics YOLOv8 (`pip install ultralytics`) — 可选，用于感知评估
+```bash
+pip install -r requirements.txt
+```
+
+环境要求：Python 3.10+, OpenCV 4.x, NumPy, Pandas, Ultralytics YOLOv8。
 
 ### 运行全视频增强
 
@@ -239,10 +235,3 @@ python batch_detection.py
 
 ---
 
-## 参考文献
-
-- He 等, "基于暗通道先验的单幅图像去雾," CVPR 2009 / TPAMI 2011
-- He 等, "引导图像滤波," ECCV 2010 / TPAMI 2013
-- Zuiderveld, "对比度受限自适应直方图均衡化," Graphics Gems IV, 1994
-- Jocher 等, "Ultralytics YOLOv8," 2023
-- Qin 等, "超快速结构化深度车道线检测," ECCV 2020
